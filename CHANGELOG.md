@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.6.0
+
+- Add `reader-expectation-writing` skill for editing, reviewing, and drafting technical and scientific prose, tables, charts, and slides using Gopen and Swan's reader-expectation principles.
+
 ## 0.5.0
 
 - Add native Gemini CLI extension packaging (`gemini-extension.json`) and move the single shared skill tree to `skills/` at the repository root so Claude Code, Codex, Gemini CLI and `npx skills` all install from the same directory without copies or symlinks.
