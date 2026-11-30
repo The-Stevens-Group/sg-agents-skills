@@ -8,6 +8,7 @@ Shared agent skills for the Stevens Group, for Claude Code, Codex, Gemini CLI an
 | `thermo-nuclear-code-quality-review` | Runs a very strict maintainability review of a branch or PR |
 | `grill-me` | Interviews you to stress-test a plan or design |
 | `socratic-tutor` | Teaches you a topic by asking questions, one at a time, until you've mastered it. Say "teach me X" or "quiz me on X" |
+| `reader-expectation-writing` | Edits, reviews, or drafts technical and scientific prose, tables, charts, and slides for clarity using Gopen and Swan's reader-expectation principles |
 | `untangle-codebase` | Refactors a whole codebase so pieces that change together sit together. Long and thorough, so it only runs when you call it |
 
 The package now also includes `claude`, `cleanup`, `doi2bib`, `edison`, `handoff`,
