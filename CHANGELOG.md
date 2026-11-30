@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.5.0
+
+- Add native Gemini CLI extension packaging (`gemini-extension.json`) and move the single shared skill tree to `skills/` at the repository root so Claude Code, Codex, Gemini CLI and `npx skills` all install from the same directory without copies or symlinks.
+- Update `machine-setup/dragonair/install.sh` to install always-on dragonair rules for Gemini CLI under `/etc/gemini-cli/`.
+- Extend `scripts/validate.py` and CI to keep all three manifests (`.claude-plugin/plugin.json`, `.codex-plugin/plugin.json`, `gemini-extension.json`) version-synced and smoke-test the dragonair installer.
+
 ## 0.4.0
 
 - License the Stevens Group's own work under MIT. Copied skills keep their authors' terms, as the README's Licence section explains.

@@ -1,5 +1,6 @@
 """Behavior checks for the release policy, using isolated manifest fixtures."""
 import json
+import subprocess
 import tempfile
 import unittest
 from pathlib import Path
@@ -26,7 +27,7 @@ class VersionPolicyTests(unittest.TestCase):
         ):
             with self.subTest(previous=previous, current=current), tempfile.TemporaryDirectory() as directory:
                 root = Path(directory)
-                manifest = root / "plugins/stevens/.codex-plugin/plugin.json"
+                manifest = root / ".codex-plugin/plugin.json"
                 manifest.parent.mkdir(parents=True)
                 manifest.write_text(json.dumps({"version": current}))
                 with patch.object(validate, "REPO", root), patch.object(validate, "failures", []), patch.object(
@@ -34,6 +35,68 @@ class VersionPolicyTests(unittest.TestCase):
                 ):
                     validate.check_version_bump("base")
                     self.assertEqual(not validate.failures, accepted)
+
+    def test_version_bump_falls_back_to_legacy_manifest_path(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            manifest = root / ".codex-plugin/plugin.json"
+            manifest.parent.mkdir(parents=True)
+            manifest.write_text(json.dumps({"version": "0.5.0"}))
+
+            def fake_git_show(cmd, **_kwargs):
+                if cmd[-1] == "base:.codex-plugin/plugin.json":
+                    raise subprocess.CalledProcessError(128, cmd)
+                if cmd[-1] == "base:plugins/stevens/.codex-plugin/plugin.json":
+                    return json.dumps({"version": "0.4.0"})
+                raise AssertionError(f"unexpected git show: {cmd}")
+
+            with patch.object(validate, "REPO", root), patch.object(validate, "failures", []), patch.object(
+                validate.subprocess, "check_output", side_effect=fake_git_show
+            ):
+                validate.check_version_bump("base")
+                self.assertEqual(validate.failures, [])
+
+
+class PackagingTests(unittest.TestCase):
+    def _write_valid_repo(self, root: Path, gemini_version: str = "0.5.0") -> None:
+        (root / ".claude-plugin").mkdir(parents=True)
+        (root / ".claude-plugin/marketplace.json").write_text(
+            json.dumps({"name": "stevens-group", "plugins": [{"name": "stevens", "source": "./"}]})
+        )
+        (root / ".claude-plugin/plugin.json").write_text(
+            json.dumps({"name": "stevens", "version": "0.5.0"})
+        )
+        (root / ".agents/plugins").mkdir(parents=True)
+        (root / ".agents/plugins/marketplace.json").write_text(
+            json.dumps({"name": "stevens-group", "plugins": [{"name": "stevens", "source": {"path": "./"}}]})
+        )
+        (root / ".codex-plugin").mkdir(parents=True)
+        (root / ".codex-plugin/plugin.json").write_text(
+            json.dumps({"name": "stevens", "version": "0.5.0", "skills": "./skills/"})
+        )
+        (root / "gemini-extension.json").write_text(
+            json.dumps({"name": "stevens", "version": gemini_version, "description": "Stevens skills"})
+        )
+        (root / "CHANGELOG.md").write_text("# Changelog\n\n## 0.5.0\n\n- Update.\n")
+
+    def test_all_three_manifests_must_match_version(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            self._write_valid_repo(root, gemini_version="0.5.0")
+            with patch.object(validate, "REPO", root), patch.object(validate, "PLUGIN", root), patch.object(
+                validate, "failures", []
+            ):
+                validate.check_packaging()
+                self.assertEqual(validate.failures, [])
+
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            self._write_valid_repo(root, gemini_version="0.4.0")
+            with patch.object(validate, "REPO", root), patch.object(validate, "PLUGIN", root), patch.object(
+                validate, "failures", []
+            ):
+                validate.check_packaging()
+                self.assertIn("all plugin/extension manifests must have the same version", validate.failures)
 
 
 
