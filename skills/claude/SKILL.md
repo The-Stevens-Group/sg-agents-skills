@@ -1,6 +1,6 @@
 ---
 name: claude
-description: Get a second opinion from Claude Code. Use from Codex when you want to cross-check your reasoning, validate a plan, or get an independent review from Claude.
+description: Get a second opinion from Claude Code. Use from Codex, Gemini, or another agent when you want to cross-check your reasoning, validate a plan, or get an independent review from Claude.
 argument-hint: <task or question for Claude>
 user-invocable: true
 ---

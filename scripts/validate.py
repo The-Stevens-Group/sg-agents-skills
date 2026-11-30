@@ -11,8 +11,15 @@ import sys
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[1]
-PLUGIN = REPO / "plugins" / "stevens"
-PLUGIN_PATH = "./plugins/stevens"
+PLUGIN = REPO
+PLUGIN_PATH = "./"
+MANIFESTS = (
+    ".claude-plugin/plugin.json",
+    ".codex-plugin/plugin.json",
+    "gemini-extension.json",
+)
+VERSION_MANIFEST = ".codex-plugin/plugin.json"
+LEGACY_VERSION_MANIFEST = "plugins/stevens/.codex-plugin/plugin.json"
 
 # Tools that exist in only one agent. Skills have to work in all of them.
 AGENT_ONLY_TOOLS = re.compile(r"\b(AskUserQuestion|EnterWorktree|ExitWorktree)\b")
@@ -52,14 +59,28 @@ def parse_version(value: str) -> tuple[int, int, int]:
     return int(major), int(minor), int(patch)
 
 
+def read_manifest_at_ref(base: str) -> dict:
+    last_error: subprocess.CalledProcessError | None = None
+    for candidate in (VERSION_MANIFEST, LEGACY_VERSION_MANIFEST):
+        try:
+            raw = subprocess.check_output(
+                ["git", "show", f"{base}:{candidate}"],
+                cwd=REPO,
+                stderr=subprocess.DEVNULL,
+                text=True,
+            )
+            return json.loads(raw)
+        except subprocess.CalledProcessError as error:
+            last_error = error
+    assert last_error is not None
+    raise last_error
+
+
 def check_version_bump(base: str) -> None:
-    manifest = "plugins/stevens/.codex-plugin/plugin.json"
-    previous = json.loads(subprocess.check_output(
-        ["git", "show", f"{base}:{manifest}"], cwd=REPO, text=True
-    ))
+    previous = read_manifest_at_ref(base)
     # Releases before versioned manifests used the repository's v0.1.0 tag.
     old = parse_version(previous.get("version", "0.1.0"))
-    new = parse_version(load_json(REPO / manifest)["version"])
+    new = parse_version(load_json(REPO / VERSION_MANIFEST)["version"])
     if not (new == (old[0], old[1] + 1, 0) or new == (old[0] + 1, 0, 0)):
         failures.append(f"bump the minor or major version from {'.'.join(map(str, old))}")
 
@@ -74,21 +95,43 @@ def check_packaging() -> None:
     if codex_market["plugins"][0]["source"]["path"] != PLUGIN_PATH:
         failures.append(f"the Codex marketplace must point at {PLUGIN_PATH}")
 
-    for manifest in (PLUGIN / ".claude-plugin" / "plugin.json", PLUGIN / ".codex-plugin" / "plugin.json"):
+    manifests: dict[str, dict] = {}
+    for rel_path in MANIFESTS:
+        manifest = PLUGIN / rel_path
+        if not manifest.exists():
+            failures.append(f"{rel_path}: missing manifest")
+            continue
         data = load_json(manifest)
-        name = manifest.relative_to(REPO)
+        manifests[rel_path] = data
         if data.get("name") != "stevens":
-            failures.append(f"{name}: the plugin must be named stevens")
+            failures.append(f"{rel_path}: the plugin/extension must be named stevens")
         try:
             parse_version(data.get("version", ""))
         except ValueError as error:
-            failures.append(f"{name}: {error}")
-    claude = load_json(PLUGIN / ".claude-plugin/plugin.json")
-    codex = load_json(PLUGIN / ".codex-plugin/plugin.json")
-    if claude.get("version") != codex.get("version"):
-        failures.append("both plugin manifests must have the same version")
+            failures.append(f"{rel_path}: {error}")
+
+    versions = {data.get("version") for data in manifests.values()}
+    if len(versions) > 1:
+        failures.append("all plugin/extension manifests must have the same version")
+
+    codex = manifests.get(".codex-plugin/plugin.json", {})
+    if codex and codex.get("skills") != "./skills/":
+        failures.append(".codex-plugin/plugin.json: skills must point at ./skills/")
+
+    gemini = manifests.get("gemini-extension.json", {})
+    if gemini:
+        if not gemini.get("description"):
+            failures.append("gemini-extension.json: needs a description")
+        context_file = gemini.get("contextFileName")
+        if context_file and not (PLUGIN / context_file).exists():
+            failures.append(f"gemini-extension.json: contextFileName points to missing file, {context_file}")
+
+    if (REPO / "plugins").exists():
+        failures.append("plugins/: keep one canonical skill tree at skills/ instead of duplicating under plugins/")
+
     changelog = (REPO / "CHANGELOG.md").read_text(encoding="utf-8")
-    if not changelog.startswith(f"# Changelog\n\n## {codex.get('version')}\n"):
+    current_version = codex.get("version")
+    if current_version and not changelog.startswith(f"# Changelog\n\n## {current_version}\n"):
         failures.append("CHANGELOG.md must begin with the current version")
 
 

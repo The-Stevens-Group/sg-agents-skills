@@ -11,7 +11,7 @@
 set -euo pipefail
 
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-SKILLS="$HERE/../../plugins/stevens/skills"
+SKILLS="$HERE/../../skills"
 MARKER=.installed-by-sg-agents-skills
 ROOT=""
 ACTION=install
@@ -32,6 +32,7 @@ fi
 
 CLAUDE_DIR="$ROOT/etc/claude-code"
 CODEX_DIR="$ROOT/etc/codex"
+GEMINI_DIR="$ROOT/etc/gemini-cli"
 GUIDE="$ROOT/data/local_libs/SLURM.md"
 GUIDE_BACKUP="$GUIDE.pre-sg-agents-skills"
 
@@ -54,6 +55,7 @@ remove_claimed_dir() {
 if [[ "$ACTION" == uninstall ]]; then
     remove_claimed_dir "$CLAUDE_DIR"
     remove_claimed_dir "$CODEX_DIR"
+    remove_claimed_dir "$GEMINI_DIR"
     if [[ -e "$GUIDE_BACKUP" ]]; then
         mv "$GUIDE_BACKUP" "$GUIDE"
     fi
@@ -64,6 +66,7 @@ fi
 umask 022
 claim_dir "$CLAUDE_DIR"
 claim_dir "$CODEX_DIR"
+claim_dir "$GEMINI_DIR"
 
 # Claude Code reads this for every user on the machine, in any repo.
 install -m 644 "$HERE/agent-rules.md" "$CLAUDE_DIR/CLAUDE.md"
@@ -82,6 +85,22 @@ install -d -m 755 "$CODEX_DIR/skills"
 cp -R "$SKILLS/." "$CODEX_DIR/skills/"
 chmod -R a+rX "$CODEX_DIR/skills"
 
+# Gemini CLI reads system defaults from /etc/gemini-cli/system-defaults.json
+# and loads GEMINI.md from included directories.
+install -d -m 755 "$GEMINI_DIR/rules"
+install -m 644 "$HERE/agent-rules.md" "$GEMINI_DIR/rules/GEMINI.md"
+cat > "$GEMINI_DIR/system-defaults.json" <<'EOF'
+{
+  "context": {
+    "includeDirectories": [
+      "/etc/gemini-cli/rules"
+    ],
+    "loadMemoryFromIncludeDirectories": true
+  }
+}
+EOF
+chmod 644 "$GEMINI_DIR/system-defaults.json"
+
 # The always-on rules point here, so agents without the skills can still read it.
 install -d -m 755 "$(dirname "$GUIDE")"
 if [[ -e "$GUIDE" && ! -e "$GUIDE_BACKUP" ]]; then
@@ -89,4 +108,4 @@ if [[ -e "$GUIDE" && ! -e "$GUIDE_BACKUP" ]]; then
 fi
 install -m 644 "$SKILLS/cluster-instructions/dragonair.md" "$GUIDE"
 
-echo "Installed. New Claude Code and Codex sessions on dragonair will pick this up."
+echo "Installed. New Claude Code, Codex and Gemini CLI sessions on dragonair will pick this up."

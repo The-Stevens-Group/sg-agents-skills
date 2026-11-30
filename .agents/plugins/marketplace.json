@@ -8,7 +8,7 @@
       "name": "stevens",
       "source": {
         "source": "local",
-        "path": "./plugins/stevens"
+        "path": "./"
       },
       "policy": {
         "installation": "AVAILABLE",

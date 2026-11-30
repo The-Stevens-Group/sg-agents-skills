@@ -7,7 +7,7 @@
   "plugins": [
     {
       "name": "stevens",
-      "source": "./plugins/stevens",
+      "source": "./",
       "description": "Code review, refactoring, research and HPC workflows for the Stevens Group"
     }
   ]
