@@ -29,6 +29,8 @@ ALLOWED_IPS = {"127.0.0.1", "0.0.0.0"}
 # Skill-relative files named in backticks, such as `handoff-template.md`.
 SKILL_FILE_REF = re.compile(r"`([\w-]+\.md)`")
 TEXT_SUFFIXES = {".md", ".json", ".yml", ".yaml", ".sh", ".py", ".toml", ""}
+# The group's own skills stay short. Copied skills, which carry their own licence file, are exempt.
+MAX_SKILL_WORDS = 400
 
 failures: list[str] = []
 
@@ -146,6 +148,10 @@ def check_skills() -> None:
             continue
         text = skill_file.read_text(encoding="utf-8")
         fields = frontmatter(text)
+        words = len(text.split())
+        copied = any(skill_dir.glob("LICENSE*"))
+        if words > MAX_SKILL_WORDS and not copied:
+            failures.append(f"{skill_dir.name}: SKILL.md has {words} words; keep the group's own skills under {MAX_SKILL_WORDS}")
         if fields.get("name") != skill_dir.name:
             failures.append(f"{skill_dir.name}: frontmatter name must match its folder")
         if not fields.get("description"):

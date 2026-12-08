@@ -1,5 +1,16 @@
 # Changelog
 
+## 2.0.0
+
+Breaking: the automatic PR review workflow is gone.
+
+- Remove the thermo-nuclear review GitHub workflows, both the reusable one and the caller other repos could copy. No group repo used them, and they needed an API key nobody had set. Agents run the review themselves through `babysit-pr`.
+- Fold `open-pr` into `babysit-pr`, which now opens the PR when the branch has none. Calling `open-pr` by name no longer works; ask to open or babysit a PR instead.
+- Trim `thermo-nuclear-code-quality-review` to about 310 words, from 530.
+- Make `socratic-tutor` run only when called, so it no longer costs context in every session.
+- The validator now fails a group-written skill over 400 words. Copied skills with their own licence file are exempt.
+- Release notes now hold only that version's changelog entry, not the whole file.
+
 ## 1.1.0
 
 - Add `babysit-pr`: it reviews an open PR once, then fixes feedback and branch-caused CI failures in rounds until CI is green, and asks the user once before merging the exact approved commit. It leaves human threads for the user.

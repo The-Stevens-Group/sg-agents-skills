@@ -47,4 +47,5 @@ jobs:
           RELEASE_SHA: ${{ github.sha }}
         run: |
           version=$(python3 -c 'import json; print(json.load(open(".codex-plugin/plugin.json"))["version"])')
-          gh release create "v$version" --target "$RELEASE_SHA" --title "v$version" --notes-file CHANGELOG.md
+          awk -v heading="## $version" '$0 == heading {found = 1; next} /^## / {found = 0} found' CHANGELOG.md > "$RUNNER_TEMP/notes.md"
+          gh release create "v$version" --target "$RELEASE_SHA" --title "v$version" --notes-file "$RUNNER_TEMP/notes.md"
