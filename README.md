@@ -4,11 +4,11 @@ Shared agent skills for the Stevens Group, for Claude Code, Codex, Gemini CLI an
 
 | Skill | What it does |
 |---|---|
-| `thermo-nuclear-code-quality-review` | Runs a very strict maintainability review of a branch or PR. Also powers the [automatic PR review](#automatic-pr-review) |
+| `thermo-nuclear-code-quality-review` | Runs a very strict maintainability review of a branch or PR |
 | `open-pr` | Checks and reviews your branch, then opens a PR with a description written for reviewers, and hands it to `babysit-pr` |
 | `babysit-pr` | Reviews an open PR, fixes review feedback and CI failures until CI is green, then asks you once whether to merge |
 | `grill-me` | Interviews you one question at a time to stress-test a plan or design |
-| `socratic-tutor` | Teaches you a topic by asking questions until you've mastered it. Say "teach me X" or "quiz me on X" |
+| `socratic-tutor` | Teaches you a topic by asking questions until you've mastered it. Runs only when you call it |
 | `untangle-codebase` | Refactors a whole codebase so pieces that change together sit together. Long and thorough, so it only runs when you call it |
 
 Rules for dragonair, the group's GPU machine, aren't a skill: they load into every agent on the machine. See [On dragonair](#on-dragonair).
@@ -85,20 +85,9 @@ The script also installs the full dragonair guide, `machine-setup/dragonair/drag
 
 A user's own Codex or Gemini CLI config can override system defaults (`developer_instructions` / `system-defaults.json`).
 
-## Automatic PR review
-
-This repo's own review is turned off on GitHub until there's an API key. Turn it back on with `gh workflow enable "Thermo-nuclear review"`.
-
-To review a repo's PRs automatically, copy [`.github/workflows/thermo-nuclear.yml`](.github/workflows/thermo-nuclear.yml) into its `.github/workflows/` folder. The repo also needs an `ANTHROPIC_API_KEY` secret, set on the repo or the org.
-
-- **When it runs:** when a PR is opened, reopened, marked ready for review or pushed to. It skips drafts, so people can iterate in draft at no cost.
-- **What it does:** it posts its findings as a PR comment. It doesn't block merging.
-- **What it skips:** PRs from forks, because GitHub withholds secrets from them, and PRs from bots.
-- **Why a file in each repo:** an org ruleset could cover every repo without one, but rulesets ignore `types` and never run on `ready_for_review`, so a draft could be marked ready and merged unreviewed.
-
 ## Add a skill
 
-1. Add `skills/<skill-name>/SKILL.md`, with `name` and `description` in the frontmatter.
+1. Add `skills/<skill-name>/SKILL.md`, with `name` and `description` in the frontmatter. Keep it under 400 words: state the workflow and the rules an agent wouldn't follow by default, not what it already knows.
 2. Run `python3 scripts/validate.py`.
 3. Bump all three manifests (`.claude-plugin/plugin.json`, `.codex-plugin/plugin.json`, `gemini-extension.json`) by a minor version (or major for breaking changes), and update `CHANGELOG.md`. Every change needs a release, including documentation changes.
 4. Run `python3 scripts/validate.py --base origin/main`, then open a PR. After merge, CI publishes the matching tag and GitHub release. See [`AGENTS.md`](AGENTS.md) for the rules.
@@ -111,7 +100,7 @@ To review a repo's PRs automatically, copy [`.github/workflows/thermo-nuclear.ym
 
 `untangle-codebase` is by Maze, from [caldoai/skills](https://github.com/caldoai/skills/blob/main/skills/untangle-codebase/SKILL.md) at commit `f3cf477`, under the MIT licence in its folder. It's unchanged apart from `agents/openai.yaml`, which stops Codex loading it automatically.
 
-`socratic-tutor` is by Jane Street, from [janestreet/agent_skills](https://github.com/janestreet/agent_skills/tree/main/socratic-tutor) at commit `469868f`, under the MIT licence in its folder. It's unchanged.
+`socratic-tutor` is by Jane Street, from [janestreet/agent_skills](https://github.com/janestreet/agent_skills/tree/main/socratic-tutor) at commit `469868f`, under the MIT licence in its folder. It's unchanged apart from `disable-model-invocation: true` and `agents/openai.yaml`, which make it run only when called.
 
 ## Licence
 

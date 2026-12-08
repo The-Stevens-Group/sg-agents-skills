@@ -99,6 +99,29 @@ class PackagingTests(unittest.TestCase):
                 self.assertIn("all plugin/extension manifests must have the same version", validate.failures)
 
 
+class SkillLengthTests(unittest.TestCase):
+    def _check(self, words: int, licensed: bool) -> list[str]:
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            skill = root / "skills" / "demo"
+            skill.mkdir(parents=True)
+            body = " ".join(["word"] * words)
+            (skill / "SKILL.md").write_text(f"---\nname: demo\ndescription: d\n---\n{body}\n")
+            if licensed:
+                (skill / "LICENSE").write_text("MIT")
+            with patch.object(validate, "REPO", root), patch.object(validate, "PLUGIN", root), patch.object(
+                validate, "failures", []
+            ):
+                validate.check_skills()
+                return list(validate.failures)
+
+    def test_own_skills_must_stay_under_the_word_limit(self):
+        self.assertEqual(self._check(300, licensed=False), [])
+        self.assertTrue(any("words" in f for f in self._check(500, licensed=False)))
+
+    def test_copied_skills_with_a_licence_are_exempt(self):
+        self.assertEqual(self._check(500, licensed=True), [])
+
 
 class FrontmatterTests(unittest.TestCase):
     def test_quoted_and_plain_values_read_the_same(self):
