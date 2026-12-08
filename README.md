@@ -5,8 +5,7 @@ Shared agent skills for the Stevens Group, for Claude Code, Codex, Gemini CLI an
 | Skill | What it does |
 |---|---|
 | `thermo-nuclear-code-quality-review` | Runs a very strict maintainability review of a branch or PR |
-| `open-pr` | Checks and reviews your branch, then opens a PR with a description written for reviewers, and hands it to `babysit-pr` |
-| `babysit-pr` | Reviews an open PR, fixes review feedback and CI failures until CI is green, then asks you once whether to merge |
+| `babysit-pr` | Opens a PR if there isn't one, reviews it, fixes feedback and CI failures until CI is green, then asks you once whether to merge |
 | `grill-me` | Interviews you one question at a time to stress-test a plan or design |
 | `socratic-tutor` | Teaches you a topic by asking questions until you've mastered it. Runs only when you call it |
 | `untangle-codebase` | Refactors a whole codebase so pieces that change together sit together. Long and thorough, so it only runs when you call it |
@@ -94,7 +93,7 @@ A user's own Codex or Gemini CLI config can override system defaults (`developer
 
 ## Origin
 
-`thermo-nuclear-code-quality-review`, `open-pr` and `grill-me` are the Stevens Group's own. Version 1.0.0 rewrote them from scratch, replacing earlier versions copied from softnano-plugins.
+`thermo-nuclear-code-quality-review` and `grill-me` are the Stevens Group's own. Version 1.0.0 rewrote them from scratch, replacing earlier versions copied from softnano-plugins.
 
 `babysit-pr` is the Stevens Group's own, written after comparing the PR-babysitting and review skills from OpenAI Codex, Anthropic's official plugins, obra/superpowers, EveryInc's compound-engineering, Elastic's Kibana, Builder.io and Clipboard Health. It copies no text from them.
 

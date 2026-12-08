@@ -1,5 +1,5 @@
 {
   "name": "stevens",
   "version": "2.0.0",
-  "description": "Shared Stevens Group skills for code review, opening and babysitting PRs, refactoring and stress-testing plans"
+  "description": "Shared Stevens Group skills for code review, getting PRs to green, refactoring and stress-testing plans"
 }
