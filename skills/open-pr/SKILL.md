@@ -1,65 +1,41 @@
 ---
 name: open-pr
-description: Open a GitHub pull request with a reviewer-focused summary, the repository's applicable checks, a strict maintainability review, and correctness and interface review passes.
-argument-hint: "[base-branch (default: repository default)] [--draft]"
+description: Check, review and open a GitHub pull request with a description written for reviewers. Use when the user asks to open, create or raise a PR for their branch.
+argument-hint: "[base-branch (default: the repository's default)] [--draft]"
 ---
 
-# Open PR
+# Open a PR
 
-Prepare and open a PR for the user's authorized changes. Respect their constraints about
-publishing, agents and checks. Opening a PR does not authorize merging or deployment.
+Get the user's change into a pull request that a reviewer can trust. Opening a PR does not give permission to merge or deploy it.
 
-## Establish the diff
+## 1. Pin down the change
 
-Read the repository instructions and PR template. Check the current branch, working tree,
-remote and existing PR. Use the user-named base, otherwise the repository's default branch.
-Fetch that base and inspect the full diff from the merge base, plus surrounding code.
+- Read the repository's agent instructions and PR template, if it has them.
+- Check the current branch, uncommitted work, the remote and whether this branch already has a PR. If it does, update that PR instead of opening a second one.
+- Use the base branch the user named, otherwise the repository's default branch. Never open a PR from the default branch into itself.
+- Fetch the base and read the whole diff from the merge base, plus the code around it.
+- Commit the work that belongs in this PR. Don't drop uncommitted changes silently, and don't sweep in unrelated files; ask if it's unclear.
 
-- Never open the default branch against itself.
-- Commit in-scope changes after checks when the user has authorized that work. Do not
-  silently exclude uncommitted changes or bundle unrelated files.
-- Reuse an existing PR for this branch instead of opening a duplicate.
-- Keep generated diff, review and check logs in a temporary directory outside the repo.
+## 2. Check and review
 
-## Verify and review
+- Run the checks the repository documents, such as pre-commit hooks and its own test command. Don't assume a test runner from folder names, and don't install test tools the project doesn't use.
+- Heavy checks follow the machine's rules. On a shared machine or cluster login node, submit them through its scheduler instead of running them directly.
+- Review the diff three ways: with the `thermo-nuclear-code-quality-review` skill for structure, then for correctness, then for public interfaces and data handling. Use separate review agents if the host offers them and the user allows it. Otherwise call it a self-review.
+- Fix what's in scope, then rerun the checks the fixes affect. Never loosen a check to make it pass.
+- A failing required check blocks a ready PR. If the user still wants it reviewed, open it as a draft and say what's failing.
 
-Run the checks documented by this repository, including pre-commit when configured and
-the actual test runner (a tests directory does not necessarily imply pytest). Do not
-install unrelated test infrastructure. Use the sibling `cluster-instructions` skill if
-checks require a scheduler; do not run workloads on a login node.
+## 3. Write the description
 
-Run the sibling `thermo-nuclear-code-quality-review` against the diff. Also review
-correctness and public interfaces/data handling as separate passes. Use independent
-review agents only when available and authorized; otherwise label these as self-review.
-Fix findings within scope, then rerun the affected checks. Preserve an accurate account
-of remaining findings and omitted checks; never weaken a gate to make it pass.
+- Start with the problem and the behaviour after the change, then why the change is needed.
+- Add what was checked and the results, any real risks, and review findings left open. Name any check you skipped.
+- Follow the repository's template if it has one, and keep the description in proportion to the diff. Leave out abandoned approaches and chat history.
+- Save the description to a temporary file outside the repository and pass it with `--body-file`, so backticks, dollar signs and newlines arrive intact.
 
-A failed required check blocks a ready PR. Use a draft for unresolved blockers or explicitly
-omitted required checks, if the user wants a reviewable draft. Do not treat a missing
-optional test runner as evidence that checks passed.
-
-## Describe the final change
-
-Lead with the concrete problem and resulting behavior. Explain why the change is needed,
-then include validation results, material risks and remaining review findings. Follow the
-repository's template when present; keep the description proportional to the diff.
-Do not claim that a self-review is independent. Omit abandoned approaches and chat history.
-
-Write the exact description to a UTF-8 temporary file and use `gh pr create --body-file` or
-`gh pr edit --body-file`, so backticks, dollar signs and newlines survive shell parsing.
-
-## Publish and hand back
-
-Push only within the user's authorization. Preserve an existing upstream; set it only on
-the first push. Never force-push as part of opening a PR.
+## 4. Publish
 
 ```bash
-# When this feature branch has no upstream:
-git push -u origin HEAD
-# Once the exact description is saved in a temporary file:
-gh pr create --base <base> --title "<title>" --body-file <description-file>
+git push -u origin HEAD        # first push only; keep an existing upstream
+gh pr create --base <base> --title "<title>" --body-file <file>   # add --draft if needed
 ```
 
-Use the host's PR-linking mechanism when available. Return the full PR URL and the state
-of checks/reviews. Use the host's watch mechanism only when asked to monitor, or when
-an authorized next action still waits on checks. Do not merge unless authorized.
+Never force-push while opening a PR. Return the PR's full URL and the state of its checks. Watch the checks only if the user asked, and don't merge unless they told you to.

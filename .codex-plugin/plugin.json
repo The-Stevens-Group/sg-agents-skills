@@ -1,6 +1,6 @@
 {
   "name": "stevens",
-  "description": "Shared Stevens Group skills for code review, refactoring, research and HPC workflows",
+  "description": "Shared Stevens Group skills for code review, opening PRs, refactoring and stress-testing plans",
   "author": {
     "name": "The Stevens Group",
     "url": "https://github.com/The-Stevens-Group"
@@ -10,7 +10,7 @@
   "skills": "./skills/",
   "interface": {
     "displayName": "Stevens Group",
-    "shortDescription": "Dragonair jobs, cluster instructions and strict code review",
+    "shortDescription": "Strict code review, PRs and plan stress-testing",
     "developerName": "The Stevens Group",
     "category": "Productivity",
     "capabilities": [
@@ -18,10 +18,10 @@
       "Write"
     ],
     "defaultPrompt": [
-      "Submit this training run on dragonair",
-      "Why is my job still pending?",
-      "Run a thermo-nuclear review of this branch"
+      "Run a thermo-nuclear review of this branch",
+      "Open a PR for this branch",
+      "Grill me on this plan"
     ]
   },
-  "version": "0.6.0"
+  "version": "1.0.0"
 }

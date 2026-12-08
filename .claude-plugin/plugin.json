@@ -1,10 +1,10 @@
 {
   "name": "stevens",
-  "description": "Shared Stevens Group skills for code review, refactoring, research and HPC workflows",
+  "description": "Shared Stevens Group skills for code review, opening PRs, refactoring and stress-testing plans",
   "author": {
     "name": "The Stevens Group"
   },
   "homepage": "https://github.com/The-Stevens-Group/sg-agents-skills",
   "repository": "https://github.com/The-Stevens-Group/sg-agents-skills",
-  "version": "0.6.0"
+  "version": "1.0.0"
 }

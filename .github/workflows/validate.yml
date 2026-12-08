@@ -20,14 +20,15 @@ jobs:
           BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
         run: python3 scripts/validate.py --base "$BASE_SHA"
       - run: python3 -m unittest discover -s scripts -p 'test_*.py'
-      - run: bash -n machine-setup/dragonair/install.sh skills/edison/scripts/edison_query.sh
+      - run: bash -n machine-setup/dragonair/install.sh
       - name: Smoke-test dragonair installer
         run: |
           tmp=$(mktemp -d)
           trap 'rm -rf "$tmp"' EXIT
           machine-setup/dragonair/install.sh --root "$tmp"
           test -f "$tmp/etc/claude-code/CLAUDE.md"
-          test -f "$tmp/etc/codex/skills/cluster-instructions/SKILL.md"
+          test -f "$tmp/etc/codex/skills/thermo-nuclear-code-quality-review/SKILL.md"
+          cmp machine-setup/dragonair/dragonair.md "$tmp/data/local_libs/SLURM.md"
           test -f "$tmp/etc/gemini-cli/rules/GEMINI.md"
           test -f "$tmp/etc/gemini-cli/system-defaults.json"
           machine-setup/dragonair/install.sh --uninstall --root "$tmp"
