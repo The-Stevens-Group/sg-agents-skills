@@ -153,3 +153,5 @@ ssh <your-username>@dragonair.dpag.ox.ac.uk
 In VS Code, use the **Remote - SSH** extension with the same host. The editor runs in your login session and doesn't use the queue, so start GPU work from its terminal.
 
 To get access, ask the IT admin for a Linux account and to be added to Slurm. You can log in without Slurm access, but you can't submit jobs.
+
+Admin tasks, such as adding a user or changing limits, are in `machine-setup/dragonair/dragonair-admin.md` in the group's skills repo.

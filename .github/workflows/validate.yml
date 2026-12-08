@@ -27,7 +27,7 @@ jobs:
           trap 'rm -rf "$tmp"' EXIT
           machine-setup/dragonair/install.sh --root "$tmp"
           test -f "$tmp/etc/claude-code/CLAUDE.md"
-          test -f "$tmp/etc/codex/skills/thermo-nuclear-code-quality-review/SKILL.md"
+          diff -r skills "$tmp/etc/codex/skills"
           cmp machine-setup/dragonair/dragonair.md "$tmp/data/local_libs/SLURM.md"
           test -f "$tmp/etc/gemini-cli/rules/GEMINI.md"
           test -f "$tmp/etc/gemini-cli/system-defaults.json"
