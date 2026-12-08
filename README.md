@@ -5,7 +5,8 @@ Shared agent skills for the Stevens Group, for Claude Code, Codex, Gemini CLI an
 | Skill | What it does |
 |---|---|
 | `thermo-nuclear-code-quality-review` | Runs a very strict maintainability review of a branch or PR. Also powers the [automatic PR review](#automatic-pr-review) |
-| `open-pr` | Checks and reviews your branch, then opens a PR with a description written for reviewers |
+| `open-pr` | Checks and reviews your branch, then opens a PR with a description written for reviewers, and hands it to `babysit-pr` |
+| `babysit-pr` | Reviews an open PR, fixes review feedback and CI failures until CI is green, then asks you once whether to merge |
 | `grill-me` | Interviews you one question at a time to stress-test a plan or design |
 | `socratic-tutor` | Teaches you a topic by asking questions until you've mastered it. Say "teach me X" or "quiz me on X" |
 | `untangle-codebase` | Refactors a whole codebase so pieces that change together sit together. Long and thorough, so it only runs when you call it |
@@ -105,6 +106,8 @@ To review a repo's PRs automatically, copy [`.github/workflows/thermo-nuclear.ym
 ## Origin
 
 `thermo-nuclear-code-quality-review`, `open-pr` and `grill-me` are the Stevens Group's own. Version 1.0.0 rewrote them from scratch, replacing earlier versions copied from softnano-plugins.
+
+`babysit-pr` is the Stevens Group's own, written after comparing the PR-babysitting and review skills from OpenAI Codex, Anthropic's official plugins, obra/superpowers, EveryInc's compound-engineering, Elastic's Kibana, Builder.io and Clipboard Health. It copies no text from them.
 
 `untangle-codebase` is by Maze, from [caldoai/skills](https://github.com/caldoai/skills/blob/main/skills/untangle-codebase/SKILL.md) at commit `f3cf477`, under the MIT licence in its folder. It's unchanged apart from `agents/openai.yaml`, which stops Codex loading it automatically.
 

@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.1.0
+
+- Add `babysit-pr`. It reviews an open PR (strict review plus a correctness pass), fixes review feedback and CI failures it caused, merges the base branch in on conflicts, and watches in bounded waits until CI is green. Then it asks the user once whether to merge, and merges only the approved commit. It replies to and resolves bot threads, but leaves human threads for the user.
+- `open-pr` now hands the new PR to `babysit-pr` unless the user asked for the PR alone.
+
 ## 1.0.0
 
 Breaking: the catalog drops from 16 skills to 5, so every remaining skill earns its place in each session's context.
