@@ -38,4 +38,4 @@ git push -u origin HEAD        # first push only; keep an existing upstream
 gh pr create --base <base> --title "<title>" --body-file <file>   # add --draft if needed
 ```
 
-Never force-push while opening a PR. Return the PR's full URL and the state of its checks. Watch the checks only if the user asked, and don't merge unless they told you to.
+Never force-push while opening a PR. Return the PR's full URL, then continue with the `babysit-pr` skill to watch it until CI is green and ask about merging. Skip that only if the user asked for the PR alone. Don't merge unless the user says so.

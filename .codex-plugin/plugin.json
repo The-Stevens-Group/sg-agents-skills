@@ -1,6 +1,6 @@
 {
   "name": "stevens",
-  "description": "Shared Stevens Group skills for code review, opening PRs, refactoring and stress-testing plans",
+  "description": "Shared Stevens Group skills for code review, opening and babysitting PRs, refactoring and stress-testing plans",
   "author": {
     "name": "The Stevens Group",
     "url": "https://github.com/The-Stevens-Group"
@@ -10,7 +10,7 @@
   "skills": "./skills/",
   "interface": {
     "displayName": "Stevens Group",
-    "shortDescription": "Strict code review, PRs and plan stress-testing",
+    "shortDescription": "Strict code review, PRs to green and plan stress-testing",
     "developerName": "The Stevens Group",
     "category": "Productivity",
     "capabilities": [
@@ -19,9 +19,9 @@
     ],
     "defaultPrompt": [
       "Run a thermo-nuclear review of this branch",
-      "Open a PR for this branch",
+      "Open a PR and babysit it to green",
       "Grill me on this plan"
     ]
   },
-  "version": "1.0.0"
+  "version": "1.1.0"
 }
