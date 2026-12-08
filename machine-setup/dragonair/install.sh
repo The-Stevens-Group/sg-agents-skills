@@ -101,11 +101,11 @@ cat > "$GEMINI_DIR/system-defaults.json" <<'EOF'
 EOF
 chmod 644 "$GEMINI_DIR/system-defaults.json"
 
-# The always-on rules point here, so agents without the skills can still read it.
+# The always-on rules point here, so every agent on the machine can read the full guide.
 install -d -m 755 "$(dirname "$GUIDE")"
 if [[ -e "$GUIDE" && ! -e "$GUIDE_BACKUP" ]]; then
     cp -p "$GUIDE" "$GUIDE_BACKUP"
 fi
-install -m 644 "$SKILLS/cluster-instructions/dragonair.md" "$GUIDE"
+install -m 644 "$HERE/dragonair.md" "$GUIDE"
 
 echo "Installed. New Claude Code, Codex and Gemini CLI sessions on dragonair will pick this up."

@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.0.0
+
+Breaking: the catalog drops from 16 skills to 5, so every remaining skill earns its place in each session's context.
+
+- Remove `claude`, `cleanup`, `cluster-instructions`, `doi2bib`, `edison`, `handoff`, `monitor-jobs`, `notion-upload`, `polish-pr`, `reader-expectation-writing` and `submit-wandb-job`. Calling them by name no longer works after updating.
+- Remove the guides for Imperial CX3/HX1, UCL MMM Young and Isambard AI along with `cluster-instructions`.
+- Move the dragonair guide and admin notes to `machine-setup/dragonair/`. Agents on dragonair still get the always-on rules and the full guide at `/data/local_libs/SLURM.md`, so nothing changes for them.
+- Rewrite `thermo-nuclear-code-quality-review`, `open-pr` and `grill-me` in the Stevens Group's own words. The review states each rule once, is about 70% shorter and now reports findings without editing code unless asked, `open-pr` no longer depends on the cluster guide, and `grill-me` no longer names tools only one agent has. No text copied from softnano-plugins remains.
+- Add a repo rule to keep the catalog small and machine facts out of skills.
+
 ## 0.6.0
 
 - Add `reader-expectation-writing` skill for editing, reviewing, and drafting technical and scientific prose, tables, charts, and slides using Gopen and Swan's reader-expectation principles.

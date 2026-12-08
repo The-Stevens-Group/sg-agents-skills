@@ -26,7 +26,7 @@ AGENT_ONLY_TOOLS = re.compile(r"\b(AskUserQuestion|EnterWorktree|ExitWorktree)\b
 # This repo is public, so machine addresses stay out. Loopback addresses are fine.
 IPV4 = re.compile(r"\b(?:\d{1,3}\.){3}\d{1,3}\b")
 ALLOWED_IPS = {"127.0.0.1", "0.0.0.0"}
-# Skill-relative files named in backticks, such as `dragonair.md`.
+# Skill-relative files named in backticks, such as `handoff-template.md`.
 SKILL_FILE_REF = re.compile(r"`([\w-]+\.md)`")
 TEXT_SUFFIXES = {".md", ".json", ".yml", ".yaml", ".sh", ".py", ".toml", ""}
 

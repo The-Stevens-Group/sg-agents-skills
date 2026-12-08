@@ -19,7 +19,7 @@ sudo scontrol update nodename=lin-mms009 state=resume       # return a drained n
 systemctl status slurmctld slurmd slurmdbd slurm-portal     # check the services
 ```
 
-If you change a limit, update `dragonair.md` in this skill as well.
+If you change a limit, update `dragonair.md` and `agent-rules.md` in this folder of the skills repo, then rerun `install.sh`.
 
 ## Job board
 

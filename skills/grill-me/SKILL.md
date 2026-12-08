@@ -1,12 +1,14 @@
 ---
 name: grill-me
-description: Interview the user relentlessly about a plan or design until reaching shared understanding, resolving each branch of the decision tree. Use when user wants to stress-test a plan, get grilled on their design, or mentions "grill me".
+description: Stress-test a plan or design by questioning the user one question at a time until every open decision is settled. Use when the user says "grill me", wants their plan challenged, or asks to pressure-test a design.
 user-invocable: true
-allowed-tools: Read, Grep, Glob, Agent, WebSearch, WebFetch
 ---
 
-Interview me relentlessly about every aspect of this plan until we reach a shared understanding. Walk down each branch of the design tree, resolving dependencies between decisions one-by-one. For each question, provide your recommended answer.
+# Grill me
 
-Ask the questions one at a time.
+Question the user about their plan until you both understand it the same way.
 
-If a question can be answered by exploring the codebase, explore the codebase instead.
+- Treat the plan as a tree of decisions. Settle the decisions that others depend on first, then work down one branch at a time.
+- Ask one question per message. Give the answer you would choose and why, so the user can accept it in a word or argue with it.
+- Before asking, check whether the code, docs or data already answer the question. If they do, read them and state what you found instead of asking.
+- Keep going until no branch is open. Then list the decisions made and anything left unresolved.
